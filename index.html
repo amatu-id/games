@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script src="/amatu.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amatu Games — Game Belajar Bahasa Inggris</title>
+<meta name="description" content="Kumpulan game seru untuk menghafal kosakata bahasa Inggris: duel kuis, meteor ketik, gelembung, lari gerbang, ular huruf, tebak kata, susun kalimat, dikte, kartu hafalan, dan lainnya.">
+<meta name="theme-color" content="#0b1222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c3aed'/%3E%3Crect x='5' y='10' width='22' height='13' rx='6.5' fill='%23fff'/%3E%3Cpath d='M10 14v5M7.5 16.5h5' stroke='%237c3aed' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='15' r='1.6' fill='%23f43f5e'/%3E%3Ccircle cx='23.5' cy='18' r='1.6' fill='%2322c55e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#7c3aed"/><rect x="5" y="10" width="22" height="13" rx="6.5" fill="#fff"/><path d="M10 14v5M7.5 16.5h5" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round"/><circle cx="21" cy="15" r="1.6" fill="#f43f5e"/><circle cx="23.5" cy="18" r="1.6" fill="#22c55e"/></svg><b>Amatu Games</b></div>
+    <nav class="nav">
+      <button data-view="games"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg><span>Permainan</span></button>
+      <button data-view="words"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Kosakata saya</span></button>
+      <button data-view="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Pengaturan</span></button>
+    </nav>
+    <div class="sidecard"><div class="sm"><svg viewBox="-4 -8 108 108"><g><ellipse cx="50" cy="94" rx="30" ry="5" fill="#000" opacity=".18"/><circle cx="50" cy="52" r="40" fill="#3b82f6"/><ellipse cx="50" cy="68" rx="24" ry="19" fill="#fff" opacity=".92"/><circle cx="36" cy="42" r="12" fill="#fff"/><circle cx="64" cy="42" r="12" fill="#fff"/><circle cx="38" cy="43" r="6" fill="#0f172a"/><circle cx="66" cy="43" r="6" fill="#0f172a"/><path d="M43 54h14l-7 10z" fill="#f59e0b"/></g></svg></div><p><b>Tips:</b> main 5–10 menit tiap hari lebih ampuh daripada 2 jam sekali seminggu.</p></div>
+  </aside>
+  <main id="main"><header id="top" class="top"></header><div id="view"></div></main>
+</div>
+<noscript><p style="padding:24px">Aktifkan JavaScript untuk bermain.</p></noscript>
+<script src="js/words.js"></script>
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="js/play.js"></script>
+<script src="js/games-a.js"></script>
+<script src="js/games-b.js"></script>
+<script src="js/games-c.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

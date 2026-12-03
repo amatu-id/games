@@ -53,13 +53,108 @@ const ic = (n, cls = '') => '<svg class="ic ' + cls + '" viewBox="0 0 24 24" fil
 // ---------- saved state (localStorage → ikut sinkron akun Portal AMATU) ----------
 const KEY = 'amatu.games';
 const DEF = { v: 1, xp: 0, days: {}, streak: 0, last: '', best: {}, plays: {}, m: {}, hist: [], set: { lv: 0, topics: [], diff: 2, sound: true, rate: 0.9, voice: '', goal: 100, theme: 'dark' } };
-let ST;
-try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { ST = {}; }
-ST = Object.assign(JSON.parse(JSON.stringify(DEF)), ST); ST.set = Object.assign({}, DEF.set, ST.set);
+/* ---- merge with copies from other devices (template, inlined per app) ----
+   Every stored copy carries _w (its write id) and _p (the copy it was built on). A copy that arrives from another
+   device is merged three-way against the copy IT was built on (kept in a small ring here), so edits made on two
+   devices at the same moment are all kept; with no known common copy the merge is a union (nothing is dropped). */
+function lineage(max) {
+  max = max || 8;
+  var ring = new Map(), own = new Set(), cur = null;
+  var strip = function (o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return o; var c = Object.assign({}, o); delete c._w; delete c._p; return c; };
+  var hash = function (s) { var a = 0x811c9dc5, b = 0x9747b28c; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822507); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  var wid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); };
+  var L = {
+    strip: strip,
+    get cur() { return cur; },
+    know: function (o) { if (!o || !o._w) return; ring.delete(o._w); ring.set(o._w, JSON.stringify(strip(o))); while (ring.size > max) ring.delete(ring.keys().next().value); },
+    at: function (id) { var s = id && ring.get(id); return s ? JSON.parse(s) : null; },
+    // this tab's state now equals o (loaded or adopted); copies without an id get a local one
+    // (an older copy without an id gets one from its content, the same on every device)
+    adopt: function (o) { if (!o) return; if (!o._w) { var j = JSON.stringify(strip(o)); ring.set(cur = 'h' + hash(j), j); return; } L.know(o); cur = o._w; },
+    // just before writing: o gets a new id built on the current one
+    stamp: function (o) { o._p = cur; o._w = wid(); L.know(o); own.add(cur = o._w); if (own.size > 50) own.delete(own.values().next().value); return o; },
+    // nothing changed since the copy this state was read from / written as
+    same: function (m) { var p = cur && ring.get(cur); return p != null && JSON.stringify(strip(m)) === p; },
+    // what to do with an incoming copy t, given this tab's state m: null = nothing new, 'adopt', or { base } to merge
+    plan: function (m, t) {
+      if (!t || (t._w && t._w === cur)) return null;
+      if (t._w && ring.has(t._w)) return null;          // a copy already known here (written or merged before)
+      var parent = cur && ring.get(cur), unchanged = parent != null && JSON.stringify(strip(m)) === parent;
+      if (t._p != null && t._p === cur) return unchanged ? 'adopt' : { base: parent ? JSON.parse(parent) : null };
+      var base = t._p != null ? L.at(t._p) : (own.has(cur) ? null : (parent ? JSON.parse(parent) : null));   // (_p null: an older app version wrote it)
+      if (base) return { base: base };
+      // origin unknown: take it only when this tab holds nothing of its own that it might lack, else union
+      return unchanged && !own.has(cur) ? 'adopt' : { base: null };
+    },
+  };
+  return L;
+}
+
+const normST = o => { const r = Object.assign(JSON.parse(JSON.stringify(DEF)), o || {}); r.set = Object.assign({}, DEF.set, r.set); return r; };
+let ST, BASE_S = null;
+try { BASE_S = localStorage.getItem(KEY); ST = JSON.parse(BASE_S) || {}; } catch { ST = {}; }
+ST = normST(ST);
+const LIN = lineage();
+LIN.adopt(ST);
+
+// three-way merge of two copies (b = the copy both were built on, or null when unknown: then nothing is dropped).
+// Counters add both sides' gains, best = higher, words = more practised, history = union; settings changed on both
+// sides keep this tab's.
+const J_ = v => JSON.stringify(v);
+function mergeMap(b, m, t, pick) {
+  const B = b || {}; m = m || {}; t = t || {};
+  const o = {};
+  for (const k of new Set([...Object.keys(B), ...Object.keys(m), ...Object.keys(t)])) {
+    const bv = b ? B[k] : undefined, mv = m[k], tv = t[k];
+    const v = J_(mv) === J_(tv) ? mv : b && J_(bv) === J_(mv) ? tv : b && J_(bv) === J_(tv) ? mv : mv === undefined ? tv : tv === undefined ? mv : pick(bv, mv, tv);
+    if (v !== undefined) o[k] = v;
+  }
+  return o;
+}
+const addNum = (b, m, t) => (typeof b === 'number' ? Math.max(0, (t || 0) + (m || 0) - b) : Math.max(m || 0, t || 0));
+function mergeST(b, m, t) {
+  b = b ? normST(LIN.strip(b)) : null; m = normST(LIN.strip(m)); t = normST(LIN.strip(t));
+  const r = JSON.parse(J_(m));
+  r.xp = addNum(b && b.xp, m.xp, t.xp);
+  r.days = mergeMap(b && b.days, m.days, t.days, addNum);
+  const dk = Object.keys(r.days).sort(); while (dk.length > 60) delete r.days[dk.shift()];
+  r.plays = mergeMap(b && b.plays, m.plays, t.plays, addNum);
+  r.best = mergeMap(b && b.best, m.best, t.best, (x, y, z) => Math.max(y, z));
+  r.m = mergeMap(b && b.m, m.m, t.m, (x, y, z) => ((z[1] > y[1] || (z[1] === y[1] && z[3] > y[3])) ? z : y));
+  r.set = mergeMap(b && b.set, m.set, t.set, (x, y) => y);
+  const id = h => h.t + '|' + h.g, have = new Set(), gone = new Set();
+  if (b) { const bh = new Set(b.hist.map(id)); for (const L of [m.hist, t.hist]) { const s = new Set(L.map(id)); for (const k of bh) if (!s.has(k)) gone.add(k); } }
+  r.hist = [...m.hist, ...t.hist].filter(h => { const k = id(h); if (gone.has(k) || have.has(k)) return false; have.add(k); return true; }).sort((x, y) => y.t - x.t).slice(0, 40);
+  if ((t.last || '') > (m.last || '')) { r.last = t.last; r.streak = t.streak; }
+  else if (t.last === m.last) r.streak = Math.max(m.streak || 0, t.streak || 0);
+  return r;
+}
+function setST(n) { for (const k of Object.keys(ST)) if (!(k in n)) delete ST[k]; Object.assign(ST, n); }
+// a copy stored by another device/tab: fold it into ST (unsaved progress here is kept). true = ST changed.
+function remoteST(raw) {
+  if (!raw || raw === BASE_S) return false;
+  let t; try { t = normST(JSON.parse(raw)); } catch { return false; }
+  BASE_S = raw;
+  const plan = LIN.plan(ST, t);
+  if (!plan) return false;
+  if (plan === 'adopt') { setST(t); LIN.adopt(t); return true; }
+  setST(mergeST(plan.base, ST, t)); LIN.adopt(t);
+  save();
+  return true;
+}
 let saveT = 0;
 function save(now) {
   clearTimeout(saveT);
-  const f = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch { } };
+  const f = () => {
+    try {
+      const cur = localStorage.getItem(KEY);
+      if (cur && cur !== BASE_S) remoteST(cur);
+      if (LIN.same(ST)) return;                      // nothing new to write
+      LIN.stamp(ST);
+      const s = J_(ST);
+      localStorage.setItem(KEY, s); BASE_S = s;
+    } catch { }
+  };
   if (now) f(); else saveT = setTimeout(f, 300);
 }
 addEventListener('pagehide', () => save(true));

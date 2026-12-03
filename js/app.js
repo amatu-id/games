@@ -148,5 +148,5 @@ function boot() {
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
   }
 }
-addEventListener('storage', e => { if (e.key === KEY && e.newValue && !PLAY.c) { try { ST = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(e.newValue)); ST.set = Object.assign({}, DEF.set, ST.set); renderHome(); } catch { } } });
+addEventListener('storage', e => { if (e.key === KEY && remoteST(e.newValue) && !PLAY.c) renderHome(); });
 boot();

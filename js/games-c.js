@@ -261,9 +261,12 @@ defGame({
           if (gate.done) col = l === gate.ci ? '#16a34a' : (l === lane && gate.res === 'bad') ? '#dc2626' : '#475569';
           g.fillStyle = 'rgba(0,0,0,.25)'; rr(g, x + 3 * s, top + 4 * s, w, ph, 10 * s + 2); g.fill();
           g.fillStyle = col; rr(g, x, top, w, ph, 10 * s + 2); g.fill();
-          let fs = Math.max(8, 30 * s); g.font = '900 ' + fs + 'px ' + FONT; const txt = enOf(gate.ops[l]);
-          while (fs > 8 && g.measureText(txt).width > w * .9) { fs -= 1; g.font = '900 ' + fs + 'px ' + FONT; }
-          g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x + w / 2, top + ph / 2 + 1); g.textBaseline = 'alphabetic';
+          // frasa (mis. "purchase order") ditulis dua baris supaya muat di gerbang
+          const lines = enOf(gate.ops[l]).split(' '), fit = () => Math.max(...lines.map(t => g.measureText(t).width)) <= w * .9;
+          let fs = Math.max(8, Math.min(30 * s, ph * .8 / lines.length)); g.font = '900 ' + fs + 'px ' + FONT;
+          while (fs > 5 && !fit()) { fs -= .5; g.font = '900 ' + fs + 'px ' + FONT; }
+          g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          lines.forEach((t, k) => g.fillText(t, x + w / 2, top + ph / 2 + 1 + (k - (lines.length - 1) / 2) * fs * 1.1)); g.textBaseline = 'alphabetic';
         }
         g.globalAlpha = 1;
       };

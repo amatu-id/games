@@ -185,7 +185,8 @@ defGame({
     const g = $('.mem', c.stage), info = $('.memst', c.stage);
     const upd = () => info.textContent = moves + ' langkah · ' + found + '/' + N + ' pasangan';
     cards.forEach(cd => {
-      const b = el('button', 'mcard ' + cd.s, '<div class="mi"><div class="mf front">' + ic('star') + '</div><div class="mf back"><span>' + esc(cd.s === 'en' ? enOf(cd.w) : cd.w.id) + '</span></div></div>');
+      const long = (cd.s === 'en' ? enOf(cd.w) : cd.w.id).split(' ').some(t => t.length > 11);
+      const b = el('button', 'mcard ' + cd.s + (long ? ' long' : ''), '<div class="mi"><div class="mf front">' + ic('star') + '</div><div class="mf back"><span>' + esc(cd.s === 'en' ? enOf(cd.w) : cd.w.id) + '</span></div></div>');
       b.cd = cd; b.onclick = () => flip(b); g.appendChild(b);
     });
     c.loop(() => c.setTime(c.gt / 1000, -1));

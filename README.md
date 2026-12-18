@@ -1,6 +1,6 @@
 # Amatu Games — Game Belajar Bahasa Inggris
 
-17 game untuk menghafal kosakata bahasa Inggris (1.130 kata, 30 topik, 3 level) — bagian dari Portal AMATU.
+17 game untuk menghafal kosakata bahasa Inggris (1.745 kata, 42 topik, 3 level) — bagian dari Portal AMATU.
 
 **Aksi & refleks:** Duel Kilat (vs bot), Benar atau Salah, Meteor Ketik, Pecah Gelembung, Lari Gerbang, Ular Huruf
 **Teka-teki kata:** Pasangkan Kata, Kartu Memori, Tebak Kata, Susun Huruf, Balon Ejaan, Cari Kata

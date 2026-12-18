@@ -311,6 +311,7 @@ input[type=range] { width: 200px; accent-color: var(--acc); }
 .mf.front { background: linear-gradient(135deg, #a78bfa, #6d28d9); color: rgba(255, 255, 255, .7); box-shadow: 0 4px 0 #4c1d95; }
 .mf.front .ic { width: 30px; height: 30px; }
 .mf.back { transform: rotateY(180deg); color: #fff; font-weight: 900; font-size: clamp(12px, 2.2vw, 17px); text-align: center; line-height: 1.15; }
+.mcard.long .back { font-size: clamp(10px, 1.9vw, 16px); }
 .mcard.en .back { background: #2563eb; box-shadow: 0 4px 0 #1e3a8a; } .mcard.id .back { background: #ea580c; box-shadow: 0 4px 0 #9a3412; }
 .mcard.done .back { background: #16a34a; box-shadow: 0 4px 0 #14532d; animation: popin .3s; }
 .memst { color: var(--mut); margin: 0 0 12px; }

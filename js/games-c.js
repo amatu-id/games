@@ -40,8 +40,8 @@ function drawBird(g, x, y, s, col = '#3b82f6', t = 0, dir = 0) {
 
 defGame({
   id: 'meteor', name: 'Meteor Ketik', tag: 'KETIK', group: 'aksi', color: ['#6366f1', '#312e81'],
-  desc: 'Meteor bertuliskan arti kata jatuh dari langit. Ketik kata bahasa Inggrisnya untuk menembaknya sebelum menghantam kota.',
-  how: ['Baca arti di setiap meteor', 'Ketik kata bahasa Inggrisnya — meteor meledak otomatis', 'Petunjuk huruf ada di bawah arti', 'Jangan biarkan meteor menyentuh tanah'],
+  desc: 'Meteor membawa kata bahasa Inggris beserta artinya. Ketik kata Inggrisnya untuk menembaknya sebelum menghantam kota.',
+  how: ['Baca arti (putih) dan kata Inggrisnya (kuning) di setiap meteor', 'Ketik kata Inggrisnya — meteor meledak otomatis', 'Hafalkan pasangan kata dan artinya sambil mengetik', 'Jangan biarkan meteor menyentuh tanah'],
   start(c) {
     const S = canvasIn(c), g = S.g;
     const bar = el('div', 'typebar', '<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Ketik kata bahasa Inggris…">'); c.stage.appendChild(bar);
@@ -54,10 +54,11 @@ defGame({
     const groundY = () => S.H - 64;
     S.onfit = () => { city = []; let x = -10; while (x < S.W + 20) { const w = rnd(30, 70), h = rnd(26, 80); city.push({ x, w, h, win: Array.from({ length: 12 }, () => Math.random() < .45) }); x += w + rnd(2, 8); } };
     S.onfit();
-    const hintOf = w => c.diff === 1 ? [...w.en].map((ch, i) => i === 0 || i === w.en.length - 1 ? ch : '_').join(' ') : c.diff === 2 ? w.en[0] + ' _'.repeat(w.en.length - 1) : w.en.length + ' huruf';
+    const ENF = '800 18px ui-monospace, Menlo, monospace';
     function spawn() {
       const w = queue[spawned++]; g.font = '800 15px ' + FONT;
-      const half = Math.max(52, g.measureText(w.id).width / 2 + 14);
+      let tw = g.measureText(w.id).width; g.font = ENF; tw = Math.max(tw, g.measureText(enOf(w)).width);
+      const half = Math.max(52, tw / 2 + 14);
       ms.push({ w, x: rnd(half + 6, Math.max(half + 7, S.W - half - 6)), y: -40, r: rnd(24, 32), vy: (groundY() + 40) / (FALL * rnd(.92, 1.08)) * (1 + spawned * .012), rot: Math.random() * 6, vr: rnd(-1.2, 1.2), half });
     }
     const typed = () => inp.value.trim().toLowerCase();
@@ -118,10 +119,10 @@ defGame({
         g.fillStyle = 'rgba(60,30,10,.35)'; for (let k = 0; k < 3; k++) { const a = m.rot + k * 2.1; g.beginPath(); g.arc(m.x + Math.cos(a) * m.r * .45, m.y + Math.sin(a) * m.r * .45, m.r * .18, 0, 6.283); g.fill(); }
         const hit = v && m.w.en.startsWith(v);
         const lw = m.half * 2, ly = m.y + m.r + 6;
-        g.fillStyle = hit ? 'rgba(14,165,233,.92)' : 'rgba(15,23,42,.82)'; rr(g, m.x - lw / 2, ly, lw, 42, 10); g.fill();
+        g.fillStyle = hit ? 'rgba(14,165,233,.92)' : 'rgba(15,23,42,.82)'; rr(g, m.x - lw / 2, ly, lw, 48, 10); g.fill();
         if (hit) { g.strokeStyle = '#7dd3fc'; g.lineWidth = 2; g.stroke(); }
         g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 15px ' + FONT; g.fillText(m.w.id, m.x, ly + 18);
-        g.fillStyle = '#fcd34d'; g.font = '700 13px ui-monospace, Menlo, monospace'; g.fillText(hintOf(m.w), m.x, ly + 35);
+        g.fillStyle = '#fcd34d'; g.font = ENF; g.fillText(enOf(m.w), m.x, ly + 38);
       }
       for (const b of beams) { b.t -= dt; g.strokeStyle = 'rgba(125,211,252,' + Math.max(0, b.t * 5) + ')'; g.lineWidth = 6; g.beginPath(); g.moveTo(b.x1, b.y1); g.lineTo(b.x2, b.y2); g.stroke(); g.strokeStyle = 'rgba(255,255,255,' + Math.max(0, b.t * 5) + ')'; g.lineWidth = 2; g.stroke(); }
       beams = beams.filter(b => b.t > 0);
